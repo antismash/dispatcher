@@ -78,13 +78,16 @@ async def init_mail(app):
         return
 
     port = 587
-    use_tls = False
 
     if conf.encrypt == 'tls':
         port = 465
-        use_tls = True
 
-    smtp = aiosmtplib.SMTP(hostname=conf.host, port=port, use_tls=use_tls)
+    smtp = aiosmtplib.SMTP(
+        hostname=conf.host,
+        port=port,
+        use_tls=(conf.encrypt == 'tls'),
+        start_tls=(conf.encrypt == 'starttls'),
+    )
     app['smtp'] = smtp
 
 
@@ -157,9 +160,6 @@ async def _send_mail(app, message):
         try:
 
             await smtp.connect()
-            if conf.encrypt == 'starttls':
-                app.loggger.debug('running STARTTLS handshake')
-                await smtp.starttls()
 
             if conf.authenticate:
                 await smtp.login(conf.user, conf.password)
