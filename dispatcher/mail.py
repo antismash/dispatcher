@@ -4,6 +4,9 @@ import asyncio
 from email.mime.text import MIMEText
 from email.utils import formatdate
 
+from aiostandalone import StandaloneApplication
+from antismash_models import AsyncJob as Job
+
 from dispatcher.messages import (
     message_template,
     success_template,
@@ -69,7 +72,7 @@ class EmailConfig:
         return cls(**kwargs)
 
 
-async def init_mail(app):
+async def init_mail(app: StandaloneApplication):
     """"Set up the smtp class"""
     conf = app['mail_conf']
     if not conf.enabled:
@@ -91,7 +94,7 @@ async def init_mail(app):
     app['smtp'] = smtp
 
 
-async def close_mail(app):
+async def close_mail(app: StandaloneApplication):
     """Close the connection"""
     smtp = app['smtp']
     if not smtp:
@@ -103,7 +106,7 @@ async def close_mail(app):
     await smtp.quit()
 
 
-async def send_job_mail(app, job, warnings, errors):
+async def send_job_mail(app: StandaloneApplication, job: Job, errors: list[str]):
     """Send a 'your job finished' mail"""
     if not job.email:
         app.logger.debug('no email configured')
@@ -130,7 +133,14 @@ async def send_job_mail(app, job, warnings, errors):
     await _send_mail(app, message)
 
 
-async def send_error_mail(app, job, warnings, errors, backtrace, status):
+async def send_error_mail(
+    app: StandaloneApplication,
+    job: Job,
+    warnings: list[str],
+    errors: list[str],
+    backtrace: list[str],
+    status:str,
+):
     """Send an error report to make debugging easier"""
     mail_conf = app['mail_conf']
     if not mail_conf.enabled:
@@ -144,13 +154,13 @@ async def send_error_mail(app, job, warnings, errors, backtrace, status):
     message = MIMEText(message_text)
     message['From'] = mail_conf.sender
     message['To'] = mail_conf.error
-    message['Subject'] = "[{j.jobtype}] {c.tool} job {j.job_id} failed.".format(j=job, c=mail_conf)
+    message['Subject'] = f"[{job.jobtype}] {mail_conf.tool} job {job.job_id} failed."
     message['Date'] = formatdate()
 
     await _send_mail(app, message)
 
 
-async def _send_mail(app, message):
+async def _send_mail(app: StandaloneApplication, message: MIMEText):
     """Send a MIMEText message using an existing SMTP object"""
     conf = app['mail_conf']
     smtp = app['smtp']

@@ -199,7 +199,7 @@ async def run_container(job: Job, db: Redis, app: StandaloneApplication):
 
     await update_stats(db, job)
 
-    await send_job_mail(app, job, warnings, errors)
+    await send_job_mail(app, job, errors)
 
     app.logger.debug('Finished job %s', job)
 
