@@ -1,18 +1,19 @@
 """Handle email sending"""
-import aiosmtplib
 import asyncio
 from email.mime.text import MIMEText
 from email.utils import formatdate
 
+import aiosmtplib
 from aiostandalone import StandaloneApplication
 from antismash_models import AsyncJob as Job
 
 from dispatcher.messages import (
+    error_message_template,
+    failure_template,
     message_template,
     success_template,
-    failure_template,
-    error_message_template
 )
+
 from .version import version_sync
 
 
@@ -46,7 +47,7 @@ class EmailConfig:
     @classmethod
     def from_env(cls, env):
         """Create an EmailConfig from an Env object"""
-        kwargs = dict(tool=env('ASD_TOOL_NAME'), base_url=env('ASD_BASE_URL'))
+        kwargs = {'tool': env('ASD_TOOL_NAME'), 'base_url': env('ASD_BASE_URL')}
 
         if env('ASD_EMAIL_HOST') and env('ASD_EMAIL_FROM') and env('ASD_EMAIL_ERROR'):
             kwargs['enabled'] = True
@@ -66,7 +67,7 @@ class EmailConfig:
         if env('ASD_EMAIL_ENCRYPT'):
             option = env('ASD_EMAIL_ENCRYPT').lower()
             if option not in ('tls', 'starttls', 'no'):
-                raise ValueError("Invalid ASD_EMAIL_ENCRYPT option: {}. Valid: 'tls', 'starttls', or 'no'".format(option))
+                raise ValueError(f"Invalid ASD_EMAIL_ENCRYPT option: {option}. Valid: 'tls', 'starttls', or 'no'")
             kwargs['encrypt'] = option
 
         return cls(**kwargs)
@@ -127,7 +128,7 @@ async def send_job_mail(app: StandaloneApplication, job: Job, errors: list[str])
     message = MIMEText(message_text)
     message['From'] = mail_conf.sender
     message['To'] = job.email
-    message['Subject'] = "Your {c.tool} job {j.job_id} finished.".format(j=job, c=mail_conf)
+    message['Subject'] = f"Your {mail_conf.tool} job {job.job_id} finished."
     message['Date'] = formatdate()
 
     await _send_mail(app, message)
