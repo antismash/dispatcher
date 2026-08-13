@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antismash-dispatcher"
+dynamic = ["version"]
+description = "Dispatcher for web-submitted antiSMASH jobs"
+requires-python = ">=3.11"
+readme = "README.md"
+authors = [
+    { name = "Kai Blin", email = "kblin@dtu.dk" },
+]
+license = "AGPL-3.0-or-later"
+classifiers = [
+    "Programming Language :: Python",
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "aiohttp",
+    "aiosmtplib",
+    "envparse",
+    "aiofiles",
+    "antismash_models >= 0.1.27",
+    "aio-standalone",
+    "redis >= 4.2.0",
+    "toml",
+]
+
+[project.urls]
+Homepage = "https://github.com/antismash/dispatcher/"
+
+[project.optional-dependencies]
+testing = [
+    "pytest",
+    "coverage",
+    "pytest-cov",
+    "fakeredis",
+    "pytest-asyncio",
+    "ruff",
+]
+
+[project.scripts]
+as-dispatch = "dispatcher.__main__:main"
+
+[tool.setuptools]
+packages = ["dispatcher"]
+
+[tool.setuptools.dynamic]
+version = { attr = "dispatcher.version.__version__" }
