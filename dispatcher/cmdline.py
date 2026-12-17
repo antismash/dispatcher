@@ -1,8 +1,11 @@
 """Command line handling"""
-from antismash_models import AsyncJob
 import os
 
+from antismash_models import AsyncJob
+
 from dispatcher.errors import InvalidJobType
+
+VALID_JOBTYPES = frozenset(("antismash8", "antismash9"))
 
 
 def create_commandline(job, conf) -> list[str]:
@@ -13,7 +16,7 @@ def create_commandline(job, conf) -> list[str]:
     :return: A list of strings with the command line args
     """
 
-    if job.jobtype not in ["antismash6", "antismash7", "antismash8"]:
+    if job.jobtype not in VALID_JOBTYPES:
         raise InvalidJobType(job.jobtype)
 
     job_folder = _get_job_folder(job)
@@ -32,7 +35,7 @@ def create_commandline(job, conf) -> list[str]:
         args.extend(['--genefinding-gff3', os.path.join(os.sep, 'input', job.gff3)])
 
     # All config that should work for both minimal and regular jobs needs to go above this line
-    if job.minimal:
+    if job.jobtype == "antismash8" and job.minimal:
         args.append('--minimal')
         return args
 
@@ -56,22 +59,19 @@ def create_commandline(job, conf) -> list[str]:
         args.append('--cb-general')
     if job.knownclusterblast:
         args.append('--cb-knownclusters')
-    if job.subclusterblast:
+    if job.jobtype == "antismash8" and job.subclusterblast:
         args.append('--cb-subclusters')
 
     if job.cc_mibig:
         args.append('--cc-mibig')
 
     if job.genefinding:
-        if job.jobtype in ["antismash8"] and job.taxon == "fungi":
+        if job.taxon == "fungi":
             args.extend(["--genefinding-tool", "none"])
         else:
             args.extend(['--genefinding-tool', job.genefinding])
     else:
         args.extend(['--genefinding-tool', 'none'])
-
-    if job.smcog_trees:
-        args.append('--smcog-trees')
 
     if job.rre:
         args.append('--rre')
@@ -92,10 +92,6 @@ def create_commandline(job, conf) -> list[str]:
 
     if job.ncbi_context:
         args.append('--html-ncbi-context')
-
-    if job.jobtype in ["antismash6", "antismash7"]:
-        if conf.run_cassis and job.cassis:
-            args.append("--cassis")
 
     return args
 
