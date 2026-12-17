@@ -62,14 +62,17 @@ def create_commandline(job, conf) -> list[str]:
     if job.jobtype == "antismash8" and job.subclusterblast:
         args.append('--cb-subclusters')
 
+    if job.subclusters:
+        args.append('--subclusters')
+
     if job.cc_mibig:
         args.append('--cc-mibig')
 
-    if job.genefinding:
+    if job.genefinding_tool:
         if job.taxon == "fungi":
             args.extend(["--genefinding-tool", "none"])
         else:
-            args.extend(['--genefinding-tool', job.genefinding])
+            args.extend(['--genefinding-tool', job.genefinding_tool])
     else:
         args.extend(['--genefinding-tool', 'none'])
 

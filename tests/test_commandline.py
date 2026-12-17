@@ -106,13 +106,14 @@ def test_create_commandline_all_options(conf, db):
     job.clusterblast = True
     job.knownclusterblast = True
     job.cc_mibig = True
-    job.genefinding = 'none'
+    job.genefinding_tool = 'none'
     job.rre = True
     job.rre_minlength = 5
     job.rre_cutoff = 7
     job.sideloads = ["sideload1.json", "sideload2.json"]
     job.sideload_simple = "EXMPL_01234:2345-4567"
     job.ncbi_context = True
+    job.subclusters = True
 
     # legacy parameters that stopped doing anything
     job.cassis = True  # This should have no effect, make sure it doesn't
@@ -128,6 +129,7 @@ def test_create_commandline_all_options(conf, db):
         '--tigrfam',
         '--cb-general',
         '--cb-knownclusters',
+        '--subclusters',
         '--cc-mibig',
         '--genefinding-tool', 'none',
         '--rre',

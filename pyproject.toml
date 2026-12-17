@@ -25,7 +25,7 @@ dependencies = [
     "aiosmtplib",
     "envparse",
     "aiofiles",
-    "antismash_models >= 0.1.27",
+    "antismash_models >= 0.2.0",
     "aio-standalone",
     "redis >= 4.2.0",
     "toml",
